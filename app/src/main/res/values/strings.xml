@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Storage Widget</string>
+    <string name="widget_name">Storage</string>
+    <string name="storage_title">Device storage</string>
+    <string name="used_label">Used</string>
+    <string name="free_label">Free</string>
+    <string name="total_label">Total</string>
+    <string name="refresh">Refresh</string>
+    <string name="percent_used">%1$d%% used</string>
+    <string name="percent_used_short">%1$d%%</string>
+    <string name="widget_usage_line">%1$s / %2$s</string>
+    <string name="widget_description">Shows used and total device storage.</string>
+    <string name="widget_config_title">Widget look</string>
+    <string name="widget_config_subtitle">Choose light or dark for this widget. It stays the same even if your phone theme changes.</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="widget_config_add">Add widget</string>
+    <string name="widget_config_save">Save</string>
+</resources>
+

@@ -1,6 +1,7 @@
 package com.example.storagewidget
 
 import android.os.Bundle
+import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -40,11 +41,26 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshStorage() {
-        val info = StorageInfo.load()
-        binding.usedValue.text = StorageInfo.formatBytes(info.usedBytes)
-        binding.totalValue.text = StorageInfo.formatBytes(info.totalBytes)
-        binding.freeValue.text = StorageInfo.formatBytes(info.freeBytes)
-        binding.usagePercent.text = getString(R.string.percent_used, info.usedPercent)
-        binding.usageBar.progress = info.usedPercent
+        val device = StorageInfo.loadAll(this)
+        val internal = device.internal
+
+        binding.usedValue.text = StorageInfo.formatBytes(internal.usedBytes)
+        binding.totalValue.text = StorageInfo.formatBytes(internal.totalBytes)
+        binding.freeValue.text = StorageInfo.formatBytes(internal.freeBytes)
+        binding.usagePercent.text = getString(R.string.percent_used, internal.usedPercent)
+        binding.usageBar.progress = internal.usedPercent
+
+        val sd = device.sdCard
+        if (sd != null) {
+            binding.sdSection.visibility = View.VISIBLE
+            binding.sdTitle.text = getString(R.string.sd_storage_title_named, sd.label)
+            binding.sdUsedValue.text = StorageInfo.formatBytes(sd.usedBytes)
+            binding.sdTotalValue.text = StorageInfo.formatBytes(sd.totalBytes)
+            binding.sdFreeValue.text = StorageInfo.formatBytes(sd.freeBytes)
+            binding.sdUsagePercent.text = getString(R.string.percent_used, sd.usedPercent)
+            binding.sdUsageBar.progress = sd.usedPercent
+        } else {
+            binding.sdSection.visibility = View.GONE
+        }
     }
 }

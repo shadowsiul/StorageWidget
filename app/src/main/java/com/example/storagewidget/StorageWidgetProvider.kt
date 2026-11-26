@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.util.TypedValue
+import android.view.View
 import android.widget.RemoteViews
 
 class StorageWidgetProvider : AppWidgetProvider() {
@@ -53,7 +54,9 @@ class StorageWidgetProvider : AppWidgetProvider() {
             appWidgetId: Int,
             options: Bundle? = null
         ) {
-            val info = StorageInfo.load()
+            val device = StorageInfo.loadAll(context)
+            val info = device.internal
+            val sd = device.sdCard
             val theme = WidgetPrefs.getTheme(context, appWidgetId)
             val layout = if (theme == WidgetTheme.DARK) {
                 R.layout.widget_storage_dark
@@ -76,30 +79,104 @@ class StorageWidgetProvider : AppWidgetProvider() {
             )
 
             val views = RemoteViews(context.packageName, layout).apply {
-                setTextViewText(
-                    R.id.widget_usage,
-                    context.getString(
-                        R.string.widget_usage_line,
-                        StorageInfo.formatBytes(info.usedBytes),
-                        StorageInfo.formatBytes(info.totalBytes)
+                if (sd != null) {
+                    setViewVisibility(R.id.widget_single, View.GONE)
+                    setViewVisibility(R.id.widget_dual, View.VISIBLE)
+
+                    setTextViewText(
+                        R.id.widget_phone_percent,
+                        context.getString(R.string.percent_used_short, info.usedPercent)
                     )
-                )
-                setTextViewText(
-                    R.id.widget_percent,
-                    context.getString(R.string.percent_used_short, info.usedPercent)
-                )
-                setTextViewTextSize(R.id.widget_title, TypedValue.COMPLEX_UNIT_SP, sizes.title)
-                setTextViewTextSize(R.id.widget_usage, TypedValue.COMPLEX_UNIT_SP, sizes.usage)
-                setTextViewTextSize(R.id.widget_percent, TypedValue.COMPLEX_UNIT_SP, sizes.percent)
-                setProgressBar(R.id.widget_progress, 100, info.usedPercent, false)
+                    setTextViewText(
+                        R.id.widget_phone_usage,
+                        context.getString(
+                            R.string.widget_usage_line,
+                            StorageInfo.formatBytes(info.usedBytes),
+                            StorageInfo.formatBytes(info.totalBytes)
+                        )
+                    )
+                    setTextViewText(
+                        R.id.widget_sd_percent,
+                        context.getString(R.string.percent_used_short, sd.usedPercent)
+                    )
+                    setTextViewText(
+                        R.id.widget_sd_usage,
+                        context.getString(
+                            R.string.widget_usage_line,
+                            StorageInfo.formatBytes(sd.usedBytes),
+                            StorageInfo.formatBytes(sd.totalBytes)
+                        )
+                    )
+                    setProgressBar(R.id.widget_phone_progress, 100, info.usedPercent, false)
+                    setProgressBar(R.id.widget_sd_progress, 100, sd.usedPercent, false)
+
+                    setTextViewTextSize(
+                        R.id.widget_phone_percent,
+                        TypedValue.COMPLEX_UNIT_SP,
+                        sizes.percent
+                    )
+                    setTextViewTextSize(
+                        R.id.widget_sd_percent,
+                        TypedValue.COMPLEX_UNIT_SP,
+                        sizes.percent
+                    )
+                    setTextViewTextSize(
+                        R.id.widget_phone_label,
+                        TypedValue.COMPLEX_UNIT_SP,
+                        sizes.usage
+                    )
+                    setTextViewTextSize(
+                        R.id.widget_sd_label,
+                        TypedValue.COMPLEX_UNIT_SP,
+                        sizes.usage
+                    )
+                    setTextViewTextSize(
+                        R.id.widget_phone_usage,
+                        TypedValue.COMPLEX_UNIT_SP,
+                        sizes.detail
+                    )
+                    setTextViewTextSize(
+                        R.id.widget_sd_usage,
+                        TypedValue.COMPLEX_UNIT_SP,
+                        sizes.detail
+                    )
+                } else {
+                    setViewVisibility(R.id.widget_single, View.VISIBLE)
+                    setViewVisibility(R.id.widget_dual, View.GONE)
+
+                    setTextViewText(
+                        R.id.widget_percent,
+                        context.getString(R.string.percent_used_short, info.usedPercent)
+                    )
+                    setTextViewText(
+                        R.id.widget_usage,
+                        context.getString(
+                            R.string.widget_usage_line,
+                            StorageInfo.formatBytes(info.usedBytes),
+                            StorageInfo.formatBytes(info.totalBytes)
+                        )
+                    )
+                    setProgressBar(R.id.widget_progress, 100, info.usedPercent, false)
+                    setTextViewTextSize(
+                        R.id.widget_percent,
+                        TypedValue.COMPLEX_UNIT_SP,
+                        sizes.percent
+                    )
+                    setTextViewTextSize(
+                        R.id.widget_usage,
+                        TypedValue.COMPLEX_UNIT_SP,
+                        sizes.usage
+                    )
+                }
+
                 setOnClickPendingIntent(R.id.widget_root, openConfig)
             }
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }
 
         private data class TextSizes(
-            val title: Float,
             val usage: Float,
+            val detail: Float,
             val percent: Float
         )
 
@@ -107,15 +184,14 @@ class StorageWidgetProvider : AppWidgetProvider() {
             val minWidth = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 40
             val minHeight = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT) ?: 40
 
-            // Scale from a baseline 1x1 widget (40x40 dp).
             val widthScale = (minWidth / 40f).coerceIn(0.9f, 3.5f)
             val heightScale = (minHeight / 40f).coerceIn(0.9f, 3.5f)
             val scale = minOf(widthScale, heightScale)
 
             return TextSizes(
-                title = (10f * scale).coerceIn(9f, 22f),
-                usage = (9f * scale).coerceIn(8f, 20f),
-                percent = (14f * scale).coerceIn(11f, 32f)
+                usage = (9f * scale).coerceIn(8f, 16f),
+                detail = (8f * scale).coerceIn(7f, 14f),
+                percent = (14f * scale).coerceIn(11f, 28f)
             )
         }
     }

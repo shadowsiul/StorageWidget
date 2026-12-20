@@ -14,6 +14,8 @@
     <color name="widget_light_background">#99E8F2EC</color>
     <color name="widget_light_text">#143528</color>
     <color name="widget_light_text_secondary">#3F5A4B</color>
+    <color name="widget_light_progress">#1B6B4A</color>
+    <color name="widget_light_progress_track">#C7D9CF</color>
 
     <color name="widget_dark_background">#991A211C</color>
     <color name="widget_dark_text">#E2E8E3</color>

@@ -1,11 +1,12 @@
 package com.example.storagewidget
 
 import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import com.example.storagewidget.databinding.ActivityWidgetConfigBinding
@@ -23,12 +24,14 @@ class WidgetConfigActivity : AppCompatActivity() {
             AppWidgetManager.INVALID_APPWIDGET_ID
         ) ?: AppWidgetManager.INVALID_APPWIDGET_ID
 
-        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
+        val ownIds = AppWidgetManager.getInstance(this)
+            .getAppWidgetIds(ComponentName(this, StorageWidgetProvider::class.java))
+        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID || appWidgetId !in ownIds) {
             finish()
             return
         }
 
-        WindowCompat.setDecorFitsSystemWindows(window, false)
+        enableEdgeToEdge()
         binding = ActivityWidgetConfigBinding.inflate(layoutInflater)
         setContentView(binding.root)
 

@@ -29,14 +29,28 @@ data class StorageInfo(
         fun loadAll(context: Context): DeviceStorage {
             val appContext = context.applicationContext
             return DeviceStorage(
-                internal = loadInternal(),
+                internal = loadInternal(appContext),
                 sdCard = loadSdCard(appContext)
             )
         }
 
         fun load(context: Context): StorageInfo = loadAll(context).internal
 
-        private fun loadInternal(): StorageInfo {
+        private fun loadInternal(context: Context): StorageInfo {
+            // StorageStatsManager reports the same totals as Settings > Storage
+            // (whole device, e.g. 128 GB), not just the /data partition.
+            try {
+                val statsManager = context.getSystemService(StorageStatsManager::class.java)
+                if (statsManager != null) {
+                    val total = statsManager.getTotalBytes(StorageManager.UUID_DEFAULT)
+                    val free = statsManager.getFreeBytes(StorageManager.UUID_DEFAULT)
+                    if (total > 0L) {
+                        return StorageInfo(usedBytes = total - free, totalBytes = total, label = "Internal")
+                    }
+                }
+            } catch (_: Exception) {
+                // fall back to StatFs below
+            }
             val stats = StatFs(Environment.getDataDirectory().absolutePath)
             val total = stats.totalBytes
             val free = stats.availableBytes
@@ -145,7 +159,8 @@ data class StorageInfo(
         }
 
         fun formatBytes(bytes: Long): String {
-            val gb = bytes / (1024.0 * 1024.0 * 1024.0)
+            // Decimal GB, same as Android Settings and the size printed on the box.
+            val gb = bytes / 1_000_000_000.0
             return String.format(Locale.US, "%.1f GB", gb)
         }
     }

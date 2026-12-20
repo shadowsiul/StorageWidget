@@ -149,16 +149,4 @@
         </LinearLayout>
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/widget_title"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:text="@string/widget_name"
-        android:visibility="gone" />
-
-    <TextView
-        android:id="@+id/widget_sd"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:visibility="gone" />
 </LinearLayout>

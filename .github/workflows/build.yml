@@ -33,13 +33,13 @@ jobs:
           mkdir -p ~/.android
           echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > ~/.android/debug.keystore
 
-      - name: Build debug APK
+      - name: Build release APK
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          ./gradlew assembleRelease --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v6
         with:
-          name: ${{ github.event.repository.name }}-debug
-          path: app/build/outputs/apk/debug/*.apk
+          name: ${{ github.event.repository.name }}-release
+          path: app/build/outputs/apk/release/*.apk
